@@ -48,6 +48,11 @@ ENTRYPOINT ["/entrypoint.sh"]
 # ── Runner (imapsync + Node.js worker) ────────────────────────────────────────
 FROM gilleslamiral/imapsync:latest AS runner
 USER root
+# Debian trixie fixes CVE-2026-111497 in this revision of libbrotli1.
+RUN apt-get update -o APT::Update::Error-Mode=any \
+    && apt-get install -y --no-install-recommends --only-upgrade libbrotli1 \
+    && dpkg --compare-versions "$(dpkg-query -W libbrotli1 | cut -f2)" ge "1.1.0-2+deb13u1" \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV NODE_ENV=production
 
